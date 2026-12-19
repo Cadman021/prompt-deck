@@ -54,7 +54,8 @@
     "exportCsvWorking": "در حال ساخت...",
     "exportCsvDone": "دانلود شد!",
     "exportCsvEmpty": "تاریخچه‌ای نیست!",
-    "retry": "تلاش مجدد"
+    "retry": "تلاش مجدد",
+    "promptStats": "{{chars}} کاراکتر · ~{{tokens}} توکن"
   },
   "sweep": {
     "title": "سنجش طول کانتکست",
@@ -111,7 +112,11 @@
     "timeDays": "{{count}} روز پیش",
     "winnersOnly": "فقط برنده‌ها",
     "rerun": "اجرای مجدد",
-    "rerunTitle": "اجرای مجدد با همان پرامپت و تنظیمات"
+    "rerunTitle": "اجرای مجدد با همان پرامپت و تنظیمات",
+    "copyReportTitle": "کپی گزارش Markdown",
+    "copyError": "کپی ناموفق بود.",
+    "pinTitle": "سنجاق به بالا",
+    "unpinTitle": "برداشتن سنجاق"
   },
   "export": {
     "noHistoryToExport": "هیچ رکورد تاریخچه‌ای برای خروجی وجود ندارد.",
@@ -418,7 +423,8 @@
     "importSuite": "ورودی",
     "importTitle": "بارگذاری تست‌سوئیت اشتراکی (JSON)",
     "imported": "{{count}} تست درون‌ریزی شد.",
-    "importError": "درون‌ریزی ناموفق — فایل تست‌سوئیت PromptDeck نیست."
+    "importError": "درون‌ریزی ناموفق — فایل تست‌سوئیت PromptDeck نیست.",
+    "duplicatePrompt": "تکثیر"
   },
   "onboarding": {
     "title": "به یک سرور مدل وصل شوید",

@@ -54,7 +54,8 @@
     "exportCsvWorking": "Export en cours...",
     "exportCsvDone": "Téléchargé !",
     "exportCsvEmpty": "Pas d'historique !",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "promptStats": "{{chars}} caractères · ~{{tokens}} tokens"
   },
   "sweep": {
     "title": "Balayage de contexte",
@@ -111,7 +112,11 @@
     "timeDays": "il y a {{count}} j",
     "winnersOnly": "Gagnants uniquement",
     "rerun": "Relancer",
-    "rerunTitle": "Relancer avec le même prompt et les mêmes réglages"
+    "rerunTitle": "Relancer avec le même prompt et les mêmes réglages",
+    "copyReportTitle": "Copier le rapport Markdown",
+    "copyError": "Échec de la copie.",
+    "pinTitle": "Épingler en haut",
+    "unpinTitle": "Désépingler"
   },
   "export": {
     "noHistoryToExport": "Aucun enregistrement à exporter.",
@@ -393,7 +398,8 @@
     "importSuite": "Importer",
     "importTitle": "Importer une suite de tests partagée (JSON)",
     "imported": "{{count}} tests importés.",
-    "importError": "Échec de l'import — ce n'est pas un fichier de suite PromptDeck."
+    "importError": "Échec de l'import — ce n'est pas un fichier de suite PromptDeck.",
+    "duplicatePrompt": "Dupliquer"
   },
   "onboarding": {
     "title": "Se connecter à un serveur de modèles",

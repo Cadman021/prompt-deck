@@ -54,7 +54,8 @@
     "exportCsvWorking": "Wird exportiert...",
     "exportCsvDone": "Heruntergeladen!",
     "exportCsvEmpty": "Kein Verlauf!",
-    "retry": "Wiederholen"
+    "retry": "Wiederholen",
+    "promptStats": "{{chars}} Zeichen · ~{{tokens}} Tokens"
   },
   "sweep": {
     "title": "Kontext-Sweep",
@@ -111,7 +112,11 @@
     "timeDays": "vor {{count}} Tagen",
     "winnersOnly": "Nur Gewinner",
     "rerun": "Erneut ausführen",
-    "rerunTitle": "Mit gleichem Prompt und gleichen Einstellungen erneut ausführen"
+    "rerunTitle": "Mit gleichem Prompt und gleichen Einstellungen erneut ausführen",
+    "copyReportTitle": "Markdown-Bericht kopieren",
+    "copyError": "Kopieren fehlgeschlagen.",
+    "pinTitle": "Oben anheften",
+    "unpinTitle": "Loslösen"
   },
   "export": {
     "noHistoryToExport": "Keine Verlaufsdaten zum Exportieren vorhanden.",
@@ -393,7 +398,8 @@
     "importSuite": "Importieren",
     "importTitle": "Geteilte Test-Suite importieren (JSON)",
     "imported": "{{count}} Tests importiert.",
-    "importError": "Import fehlgeschlagen — keine PromptDeck-Test-Suite-Datei."
+    "importError": "Import fehlgeschlagen — keine PromptDeck-Test-Suite-Datei.",
+    "duplicatePrompt": "Duplizieren"
   },
   "onboarding": {
     "title": "Mit einem Modellserver verbinden",

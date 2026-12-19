@@ -54,7 +54,8 @@
     "exportCsvWorking": "Exporting...",
     "exportCsvDone": "Downloaded!",
     "exportCsvEmpty": "No history!",
-    "retry": "Retry"
+    "retry": "Retry",
+    "promptStats": "{{chars}} chars · ~{{tokens}} tokens"
   },
   "sweep": {
     "title": "Context sweep",
@@ -111,7 +112,11 @@
     "timeDays": "{{count}}d ago",
     "winnersOnly": "Winners only",
     "rerun": "Re-run",
-    "rerunTitle": "Re-run with the same prompt and settings"
+    "rerunTitle": "Re-run with the same prompt and settings",
+    "copyReportTitle": "Copy Markdown report",
+    "copyError": "Copy failed.",
+    "pinTitle": "Pin to top",
+    "unpinTitle": "Unpin"
   },
   "export": {
     "noHistoryToExport": "No history records to export.",
@@ -418,7 +423,8 @@
     "importSuite": "Import",
     "importTitle": "Import a shared test suite (JSON)",
     "imported": "Imported {{count}} tests.",
-    "importError": "Import failed — not a PromptDeck test suite file."
+    "importError": "Import failed — not a PromptDeck test suite file.",
+    "duplicatePrompt": "Duplicate"
   },
   "onboarding": {
     "title": "Connect to a model server",

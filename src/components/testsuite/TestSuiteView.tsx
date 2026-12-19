@@ -18,6 +18,7 @@ import {
   FlaskConical,
   Eraser,
   RotateCcw,
+  CopyPlus,
 } from 'lucide-react';
 import { useSettingsStore } from '../../store/useSettingsStore';
 import { useCloudStore } from '../../store/useCloudStore';
@@ -27,7 +28,13 @@ import { resolveRunEndpoint, runRepeatedStream } from '../../services/runTarget'
 import { DbService, type BenchmarkResult } from '../../services/dbService';
 import { safeHost } from '../../utils/httpError';
 import { rafBatch, cancelRafBatch } from '../../utils/rafBatch';
-import { NO_CHECK, evalCheck, isValidCheck, type CheckType } from '../../utils/checks';
+import {
+  NO_CHECK,
+  evalCheck,
+  isValidCheck,
+  type CheckType,
+  type OutputCheck,
+} from '../../utils/checks';
 import { buildSuiteFile, parseSuiteFile } from '../../utils/suiteFile';
 import { formatDurationMs } from '../../utils/timeUtils';
 import { modelColorHex } from '../../utils/modelColor';
@@ -99,6 +106,7 @@ export const TestSuiteView: React.FC<{ models: OllamaModel[] }> = ({ models }) =
   const setTests = useTestSuiteStore((s) => s.setTests);
   const checks = useTestSuiteStore((s) => s.checks);
   const setCheck = useTestSuiteStore((s) => s.setCheck);
+  const setChecks = useTestSuiteStore((s) => s.setChecks);
   const selectedModels = useTestSuiteStore((s) => s.selectedModels);
   const toggleModel = useTestSuiteStore((s) => s.toggleModel);
   const results = useTestSuiteStore((s) => s.results);
@@ -765,6 +773,34 @@ export const TestSuiteView: React.FC<{ models: OllamaModel[] }> = ({ models }) =
                       className="flex-1 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700/60 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-y min-h-[56px]"
                       dir="auto"
                     />
+                    <button
+                      onClick={() => {
+                        if (tests.length >= MAX_TESTS) return;
+                        const next = [...tests.slice(0, i + 1), tests[i], ...tests.slice(i + 1)];
+                        setTests(next);
+                        // Checks are keyed by row index: shift the rows below the
+                        // source down by one and give the copy its source's check.
+                        const sourceCheck = checks[i];
+                        const nextChecks: Record<number, OutputCheck> = {};
+                        for (const key of Object.keys(checks)) {
+                          const idx = Number(key);
+                          const c = checks[idx];
+                          if (!c || c.type === 'none') continue;
+                          if (idx <= i) nextChecks[idx] = c;
+                          else nextChecks[idx + 1] = c;
+                        }
+                        if (sourceCheck && sourceCheck.type !== 'none') {
+                          nextChecks[i + 1] = sourceCheck;
+                        }
+                        setChecks(nextChecks);
+                      }}
+                      disabled={running || tests.length >= MAX_TESTS}
+                      className="mt-2 p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition disabled:opacity-40"
+                      title={t('testsuite.duplicatePrompt', 'Duplicate')}
+                      aria-label={t('testsuite.duplicatePrompt', 'Duplicate')}
+                    >
+                      <CopyPlus className="w-3.5 h-3.5" />
+                    </button>
                     <button
                       onClick={() =>
                         setTests(tests.length <= 1 ? [''] : tests.filter((_, j) => j !== i))

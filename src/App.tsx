@@ -1532,9 +1532,23 @@ export default function App() {
                     className="w-full bg-transparent resize-none text-sm focus:outline-none placeholder:text-slate-400"
                   />
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-nano text-slate-500 dark:text-slate-400 font-mono">
-                      {t('app.runHint')}
-                    </span>
+                    <div className="flex items-baseline gap-2 min-w-0">
+                      <span className="text-nano text-slate-500 dark:text-slate-400 font-mono truncate">
+                        {t('app.runHint')}
+                      </span>
+                      <span
+                        className="text-nano font-mono tabular-nums text-slate-500 dark:text-slate-400 shrink-0"
+                        title={t('app.promptStats', '{{chars}} chars · ~{{tokens}} tokens', {
+                          chars: prompt.length,
+                          tokens: Math.ceil(prompt.length / 4),
+                        })}
+                      >
+                        {t('app.promptStats', '{{chars}} chars · ~{{tokens}} tokens', {
+                          chars: prompt.length,
+                          tokens: prompt.length === 0 ? 0 : Math.ceil(prompt.length / 4),
+                        })}
+                      </span>
+                    </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         onClick={() => setIsSweepOpen(true)}

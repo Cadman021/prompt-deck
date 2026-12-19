@@ -2,13 +2,29 @@
 import React, { useEffect, useState } from 'react';
 import { DbService, HistoryRecord, type BenchmarkResult } from '../services/dbService';
 import { useTranslation } from 'react-i18next';
-import { Clock, Crown, Download, Upload, Trash2, X, Copy, FileText, RotateCcw } from 'lucide-react';
+import {
+  Clock,
+  Crown,
+  Download,
+  Upload,
+  Trash2,
+  X,
+  Copy,
+  FileText,
+  RotateCcw,
+  Pin,
+  Check,
+} from 'lucide-react';
 import { ConfirmModal } from './ConfirmModal';
 import { formatRelativeTime } from '../utils/timeUtils';
 import { modelColorHex } from '../utils/modelColor';
 import { useCloudStore } from '../store/useCloudStore';
 import { formatCost, parseQualified } from '../services/modelTarget';
-import { copyHistoryAsJson, exportHistoryAsCsv } from '../utils/exportUtils';
+import {
+  copyHistoryAsJson,
+  exportHistoryAsCsv,
+  generateMarkdownReport,
+} from '../utils/exportUtils';
 import { toast } from '../store/useToastStore';
 
 interface HistorySidebarProps {
@@ -191,6 +207,52 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
   };
 
   const [confirmClear, setConfirmClear] = useState(false);
+  // Id of the card whose Markdown report was just copied (temporary check icon).
+  const [copiedId, setCopiedId] = useState<number | null>(null);
+  const copiedTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (copiedTimer.current) clearTimeout(copiedTimer.current);
+    },
+    []
+  );
+
+  const handleCopyReport = async (e: React.MouseEvent, record: HistoryRecord) => {
+    e.stopPropagation();
+    if (record.id == null) return;
+    const report = generateMarkdownReport({ prompt: record.prompt, results: record.results });
+    try {
+      await navigator.clipboard.writeText(report);
+    } catch (error) {
+      console.error('Copy report failed:', error);
+      toast(t('history.copyError', 'Copy failed.'), 'error');
+      return;
+    }
+    setCopiedId(record.id);
+    if (copiedTimer.current) clearTimeout(copiedTimer.current);
+    copiedTimer.current = setTimeout(() => setCopiedId(null), 2000);
+  };
+
+  // Serialize pin writes so rapid toggles can't race the reload after them.
+  const pinChain = React.useRef<Promise<void>>(Promise.resolve());
+  const handleTogglePin = (e: React.MouseEvent, record: HistoryRecord) => {
+    e.stopPropagation();
+    if (record.id == null) return;
+    const next = !record.pinned;
+    // Instant feedback (the row jumps to the top right away), then reload
+    // from the DB so pagination and tie-breaking match SQL exactly.
+    setRecords((prev) =>
+      [...prev.map((r) => (r.id === record.id ? { ...r, pinned: next } : r))].sort(
+        (a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)) || (b.id ?? 0) - (a.id ?? 0)
+      )
+    );
+    pinChain.current = pinChain.current
+      .then(async () => {
+        await DbService.setPinned(record.id as number, next);
+        await loadPage(0, appliedQuery, showWinnersOnly, false);
+      })
+      .catch((error) => console.error('Pin toggle failed:', error));
+  };
 
   const handleClearAll = async () => {
     await DbService.clearHistory();
@@ -386,7 +448,11 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                   onClose();
                 }}
                 title={configSummary(record.runConfig)}
-                className="group p-3 rounded-xl bg-white dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700/50 hover:border-indigo-400 dark:hover:border-indigo-500/50 cursor-pointer transition-all relative shadow-sm dark:shadow-none"
+                className={`group p-3 rounded-xl border cursor-pointer transition-all relative shadow-sm dark:shadow-none ${
+                  record.pinned
+                    ? 'bg-indigo-50/70 dark:bg-indigo-950/30 border-indigo-300 dark:border-indigo-500/50 hover:bg-indigo-50 dark:hover:bg-indigo-950/40'
+                    : 'bg-white dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-700/50 hover:border-indigo-400 dark:hover:border-indigo-500/50'
+                }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <p
@@ -411,6 +477,39 @@ export const HistorySidebar: React.FC<HistorySidebarProps> = ({
                         <RotateCcw className="w-3.5 h-3.5" />
                       </button>
                     )}
+                    <button
+                      onClick={(e) => void handleCopyReport(e, record)}
+                      title={t('history.copyReportTitle', 'Copy Markdown report')}
+                      aria-label={t('history.copyReportTitle', 'Copy Markdown report')}
+                      className="opacity-0 group-hover:opacity-100 p-1 text-slate-500 dark:text-slate-400 hover:text-indigo-500 rounded hover:bg-slate-100 dark:hover:bg-slate-700 transition-all shrink-0"
+                    >
+                      {copiedId === record.id ? (
+                        <Check className="w-3.5 h-3.5 text-emerald-500" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" />
+                      )}
+                    </button>
+                    <button
+                      onClick={(e) => handleTogglePin(e, record)}
+                      title={
+                        record.pinned
+                          ? t('history.unpinTitle', 'Unpin')
+                          : t('history.pinTitle', 'Pin to top')
+                      }
+                      aria-label={
+                        record.pinned
+                          ? t('history.unpinTitle', 'Unpin')
+                          : t('history.pinTitle', 'Pin to top')
+                      }
+                      aria-pressed={Boolean(record.pinned)}
+                      className={`p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-700 transition-all shrink-0 ${
+                        record.pinned
+                          ? 'text-indigo-500 dark:text-indigo-400 opacity-100'
+                          : 'opacity-0 group-hover:opacity-100 text-slate-500 dark:text-slate-400 hover:text-indigo-500'
+                      }`}
+                    >
+                      <Pin className={`w-3.5 h-3.5 ${record.pinned ? 'fill-current' : ''}`} />
+                    </button>
                     <button
                       onClick={(e) => record.id && handleDelete(e, record.id)}
                       title={t('history.deleteRecordTitle')}

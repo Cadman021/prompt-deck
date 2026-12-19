@@ -41,6 +41,8 @@ export interface HistoryRecord {
   created_at?: string;
   /** JSON snapshot of the run configuration (sampling params, provider host, app version). Never contains secrets. */
   runConfig?: string | null;
+  /** Pinned runs sort to the top of the history sidebar. */
+  pinned?: boolean;
 }
 
 export interface UserPreset {
@@ -86,10 +88,11 @@ interface RawRunRow {
   created_at: string;
   winner_model?: string | null;
   run_config?: string | null;
+  pinned?: number | null;
 }
 
 /** Current schema version. Bump when appending to MIGRATIONS below. */
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 6;
 
 // Retrospective versioning: v1 = winner votes + tps estimates, v2 = run
 // config + tokens + cost, v3 = explicit run source. Fresh installs get all
@@ -113,6 +116,8 @@ const MIGRATIONS: { version: number; sql: string }[] = [
   { version: 5, sql: `ALTER TABLE benchmark_results ADD COLUMN itl_ms REAL` },
   { version: 5, sql: `ALTER TABLE benchmark_results ADD COLUMN itl_p95_ms REAL` },
   { version: 5, sql: `ALTER TABLE benchmark_results ADD COLUMN itl_estimated INTEGER` },
+  // v6: pin (favorite) runs — pinned rows sort to the top of the history list.
+  { version: 6, sql: `ALTER TABLE benchmark_runs ADD COLUMN pinned INTEGER DEFAULT 0` },
 ];
 
 export class DbService {
@@ -158,6 +163,7 @@ export class DbService {
         prompt TEXT NOT NULL,
         winner_model TEXT,
         run_config TEXT,
+        pinned INTEGER DEFAULT 0,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
       );
     `);
@@ -363,8 +369,8 @@ export class DbService {
       const { clause, params } = this.historyWhere(query, winnersOnly);
       const runRows = await db.select<RawRunRow[]>(
         limit > 0
-          ? `SELECT id, prompt, created_at, winner_model, run_config FROM benchmark_runs ${clause} ORDER BY id DESC LIMIT ? OFFSET ?`
-          : `SELECT id, prompt, created_at, winner_model, run_config FROM benchmark_runs ${clause} ORDER BY id DESC`,
+          ? `SELECT id, prompt, created_at, winner_model, run_config, pinned FROM benchmark_runs ${clause} ORDER BY pinned DESC, id DESC LIMIT ? OFFSET ?`
+          : `SELECT id, prompt, created_at, winner_model, run_config, pinned FROM benchmark_runs ${clause} ORDER BY pinned DESC, id DESC`,
         limit > 0 ? [...params, limit, offset] : params
       );
       if (runRows.length === 0) return [];
@@ -386,6 +392,7 @@ export class DbService {
         created_at: run.created_at,
         winnerModel: run.winner_model ?? null,
         runConfig: run.run_config ?? null,
+        pinned: Boolean(run.pinned),
         results: (byRun.get(run.id) ?? []).map((r) => ({
           model: r.model,
           tps: r.tps,
@@ -599,8 +606,14 @@ export class DbService {
         if (typeof rec.prompt !== 'string' || !Array.isArray(rec.results)) continue;
         const createdAt = rec.created_at ?? new Date().toISOString().slice(0, 19).replace('T', ' ');
         const runInsert = await db.execute(
-          `INSERT INTO benchmark_runs (prompt, winner_model, run_config, created_at) VALUES (?, ?, ?, ?)`,
-          [rec.prompt, rec.winnerModel ?? null, rec.runConfig ?? null, createdAt]
+          `INSERT INTO benchmark_runs (prompt, winner_model, run_config, pinned, created_at) VALUES (?, ?, ?, ?, ?)`,
+          [
+            rec.prompt,
+            rec.winnerModel ?? null,
+            rec.runConfig ?? null,
+            rec.pinned ? 1 : 0,
+            createdAt,
+          ]
         );
         const runId = runInsert.lastInsertId;
         if (runId == null) continue;
@@ -665,6 +678,19 @@ export class DbService {
       ]);
     } catch (error) {
       console.error('Failed to set winner:', error);
+    }
+  }
+
+  /** Pin or unpin a run; pinned runs sort to the top of getHistory. */
+  static async setPinned(runId: number, pinned: boolean): Promise<void> {
+    try {
+      const db = await this.init();
+      await db.execute('UPDATE benchmark_runs SET pinned = ? WHERE id = ?', [
+        pinned ? 1 : 0,
+        runId,
+      ]);
+    } catch (error) {
+      console.error('Failed to set pinned:', error);
     }
   }
 

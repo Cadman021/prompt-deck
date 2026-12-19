@@ -54,7 +54,8 @@
     "exportCsvWorking": "导出中...",
     "exportCsvDone": "已下载！",
     "exportCsvEmpty": "没有历史记录！",
-    "retry": "重试"
+    "retry": "重试",
+    "promptStats": "{{chars}} 字符 · ~{{tokens}} tokens"
   },
   "sweep": {
     "title": "上下文扫描",
@@ -111,7 +112,11 @@
     "timeDays": "{{count}}天前",
     "winnersOnly": "仅显示胜者",
     "rerun": "重新运行",
-    "rerunTitle": "使用相同提示词和设置重新运行"
+    "rerunTitle": "使用相同提示词和设置重新运行",
+    "copyReportTitle": "复制 Markdown 报告",
+    "copyError": "复制失败。",
+    "pinTitle": "固定到顶部",
+    "unpinTitle": "取消固定"
   },
   "export": {
     "noHistoryToExport": "没有可导出的历史记录。",
@@ -393,7 +398,8 @@
     "importSuite": "导入",
     "importTitle": "导入共享的测试套件（JSON）",
     "imported": "已导入 {{count}} 个测试。",
-    "importError": "导入失败 — 不是 PromptDeck 测试套件文件。"
+    "importError": "导入失败 — 不是 PromptDeck 测试套件文件。",
+    "duplicatePrompt": "复制一份"
   },
   "onboarding": {
     "title": "连接到模型服务器",

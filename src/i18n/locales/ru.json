@@ -54,7 +54,8 @@
     "exportCsvWorking": "Экспорт...",
     "exportCsvDone": "Скачано!",
     "exportCsvEmpty": "Нет истории!",
-    "retry": "Повторить"
+    "retry": "Повторить",
+    "promptStats": "{{chars}} симв. · ~{{tokens}} токенов"
   },
   "sweep": {
     "title": "Прогон по контексту",
@@ -111,7 +112,11 @@
     "timeDays": "{{count}} дн. назад",
     "winnersOnly": "Только победители",
     "rerun": "Запустить снова",
-    "rerunTitle": "Запустить снова с тем же запросом и настройками"
+    "rerunTitle": "Запустить снова с тем же запросом и настройками",
+    "copyReportTitle": "Скопировать отчёт Markdown",
+    "copyError": "Не удалось скопировать.",
+    "pinTitle": "Закрепить сверху",
+    "unpinTitle": "Открепить"
   },
   "export": {
     "noHistoryToExport": "Нет записей истории для экспорта.",
@@ -393,7 +398,8 @@
     "importSuite": "Импорт",
     "importTitle": "Импортировать общий сьют тестов (JSON)",
     "imported": "Импортировано тестов: {{count}}.",
-    "importError": "Не удалось импортировать — это не файл сьюта PromptDeck."
+    "importError": "Не удалось импортировать — это не файл сьюта PromptDeck.",
+    "duplicatePrompt": "Дублировать"
   },
   "onboarding": {
     "title": "Подключиться к серверу моделей",
