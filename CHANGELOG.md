@@ -6,6 +6,27 @@ All notable changes to this project will be documented in this file.
 
 Nothing yet — see `main` for work toward the next release.
 
+## [1.6.1] - 2026-12-27
+
+### ✨ Added
+
+- **Pin (favourite) history runs (#4)** — a pin toggle on each history card keeps important runs at the top of the sidebar. The flag is stored in the history DB (schema v6, `pinned` column added to existing databases by migration) and survives backups, restarts and the sidebar's search/pagination
+- **Copy a single-run Markdown report from History (#12)** — every history card has a copy button that puts the same Markdown report as the live bench (prompt, TPS/TTFT table, model outputs) on the clipboard, with a temporary check mark as feedback; a clipboard failure is reported instead of failing silently
+- **Prompt size counter (#13)** — a live `123 chars · ~31 tokens` caption next to the run hint under the prompt box. It uses the existing `chars / 4` heuristic, shows `0` for an empty prompt and updates on every keystroke
+- **Duplicate a Test Suite prompt (#15)** — a duplicate button on each prompt row inserts an identical copy right below it, disabled once the suite is full (10 prompts). Per-row output checks follow their prompt when rows are duplicated, so a check stays attached to the text it was written for
+
+### 🐛 Fixed
+
+- **Cloud connection test latency** — key rows in the cloud providers view now show how long the connection test took
+- **Enabled models first** — the cloud model picker lists already-enabled models before the rest
+- **Copy enabled model IDs** — the cloud provider detail page can copy the IDs of all enabled models in one click
+
+### 📦 Dependencies
+
+- Tauri `2.12.4` → `2.13.0` and `tauri-build` `2.7.4` → `2.8.0` (npm `@tauri-apps/api` `2.12.4` → `2.13.0`), `@tauri-apps/plugin-updater` / `tauri-plugin-updater` `2.14.0` → `2.14.1`, `@tauri-apps/plugin-sql` / `tauri-plugin-sql` `2.6.0` → `2.7.0`, `@tauri-apps/plugin-opener` / `tauri-plugin-opener` `2.7.2` → `2.7.3`, `@tauri-apps/plugin-notification` / `tauri-plugin-notification` `2.7.0` → `2.8.1`, `@tauri-apps/cli` `2.12.2` → `2.13.0`
+- `react-dom` `19.3.0` → `19.3.1`, `i18next` `26.4.4` → `27.2.12`, `react-i18next` `17.0.16` → `18.0.3`, `zustand` `5.0.15` → `5.1.0`, `lucide-react` `1.56.0` → `1.91.0`, `jspdf-autotable` `5.0.8` → `5.0.9`
+- `vite` `8.3.4` → `8.4.1`, `vitest` `5.0.4` → `5.1.2`, `eslint` `10.12.0` → `10.17.0`, `typescript-eslint` `8.71.2` → `8.75.0`, `tailwindcss` / `@tailwindcss/vite` `4.3.3` → `4.3.5`, `prettier` `3.9.10` → `3.10.2`, `autoprefixer` `10.6.1` → `10.7.1`
+
 ## [1.6.0] - 2026-10-24
 
 ### ✨ Added
